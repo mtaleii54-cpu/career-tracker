@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Australian Career Transition Tracker</title>
+<style>
+:root{--ink:#17243a;--muted:#64748b;--line:#dbe3ee;--bg:#f4f7fb;--card:#fff;--blue:#2457a7;--teal:#138477;--soft:#eaf1fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:#142b4b;color:white;padding:28px 20px}header .wrap,main{max-width:1000px;margin:auto}h1{font-size:clamp(24px,4vw,34px);margin:0 0 5px}header p{margin:0;color:#d4dfef}.wrap{padding-left:20px;padding-right:20px}
+main{padding-top:22px;padding-bottom:50px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:15px;box-shadow:0 2px 8px #1c35520a}
+.metrics .card{margin:0}.label,.muted{color:var(--muted)}.metric{font-size:30px;font-weight:750;margin:3px 0}.bar{height:9px;border-radius:20px;background:#e8edf4;overflow:hidden}.fill{height:100%;background:var(--blue);border-radius:20px;width:0}.fill.teal{background:var(--teal)}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:15px;margin:15px 0 5px}.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.tag{border:1px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12px;color:var(--muted)}
+select,input,textarea,button{font:inherit}select,input[type=number],textarea{border:1px solid #cbd5e1;border-radius:8px;padding:9px;background:white;color:var(--ink);width:100%}textarea{resize:vertical}button,.filelabel{border:1px solid #cbd5e1;border-radius:9px;background:white;padding:9px 13px;cursor:pointer;color:var(--ink);display:inline-block}button.primary{background:var(--blue);border-color:var(--blue);color:white}button:hover,.filelabel:hover{filter:brightness(.97)}button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9bb9ed;outline-offset:2px}
+.task{display:flex;gap:11px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #edf1f6;font-size:14px}.task:last-child{border-bottom:0}.task input{width:18px;height:18px;margin-top:2px;accent-color:var(--blue);flex:0 0 auto}.task.done span{text-decoration:line-through;color:var(--muted)}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.fields label,.review label{font-size:14px}.fields input{margin-top:5px}.review label{display:block;margin:10px 0}.review textarea{display:block;margin-top:5px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.small{font-size:12px}.notice{background:#eef5ff;border:1px solid #d5e4fa;padding:12px;border-radius:10px;color:#29476f;font-size:13px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:15px}
+@media(max-width:620px){.grid,.fields{grid-template-columns:1fr}.card{padding:15px}header{padding:22px 0}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Australian Career Transition Tracker</h1><p>A 12-week plan for geospatial careers and research innovation opportunities · Sydney / NSW</p></div></header>
+<main>
+<section class="grid metrics">
+ <div class="card"><div class="label">Overall programme completion</div><div class="metric" id="overall">0%</div><div class="bar"><div class="fill" id="overallBar"></div></div></div>
+ <div class="card"><div class="label">Actions completed</div><div class="metric" id="doneCount">0 / 72</div><div class="muted small">36 actions in each career pathway</div></div>
+</section>
+<section class="card">
+ <div class="row"><h2>Two career pathways</h2><span class="tag">Equal priority · 50 / 50</span></div>
+ <div style="margin:12px 0"><div class="row"><span>Geospatial & technical advisory</span><strong id="geoPct">0%</strong></div><div class="bar"><div class="fill" id="geoBar"></div></div></div>
+ <div><div class="row"><span>Research innovation & commercialisation</span><strong id="innPct">0%</strong></div><div class="bar"><div class="fill teal" id="innBar"></div></div></div>
+</section>
+<section class="card">
+ <div class="row"><div><h2 id="weekHeading">Week 1</h2><div class="muted" id="weekTheme">Profile and technical audit</div></div><div style="min-width:145px"><label class="small" for="weekSelect">Select week</label><select id="weekSelect"></select></div></div>
+ <div class="row muted small" style="margin-top:12px"><span id="monthLabel">Month 1</span><span id="weekCount">0 / 6 completed</span></div>
+ <h3>Pathway 1 · Geospatial & technical advisory</h3><div id="geoTasks"></div>
+ <h3>Pathway 2 · Innovation & commercialisation</h3><div id="innTasks"></div>
+</section>
+<section class="card">
+ <h2>Weekly activity record</h2><div class="fields">
+ <label>Job applications<input id="applications" type="number" min="0" max="999" value="0"></label>
+ <label>New professional connections<input id="connections" type="number" min="0" max="999" value="0"></label>
+ <label>Networking conversations<input id="meetings" type="number" min="0" max="999" value="0"></label>
+ <label>Learning hours<input id="hours" type="number" min="0" max="999" value="0"></label>
+ </div><div class="actions" style="margin-top:12px"><button class="primary" id="saveActivity">Save activity</button><span class="muted small" id="activityStatus" aria-live="polite"></span></div>
+</section>
+<section class="card review">
+ <h2>Weekly reflection</h2>
+ <label>What did I achieve?<textarea id="achievements" rows="2" placeholder="Completed work, skills practised, applications..."></textarea></label>
+ <label>What challenges did I encounter?<textarea id="challenges" rows="2" placeholder="Skills gaps, time constraints, application feedback..."></textarea></label>
+ <label>Priorities for next week<textarea id="priorities" rows="2" placeholder="Your most important next actions..."></textarea></label>
+ <div class="actions"><button class="primary" id="saveReview">Save weekly reflection</button><span class="muted small" id="reviewStatus" aria-live="polite"></span></div>
+</section>
+<section class="card">
+ <h2>Progress report</h2><p class="muted small">Generate a report for the selected week. You can copy it into an email or save it for your records.</p>
+ <div class="actions"><button class="primary" id="generateReport">Generate report</button><button id="copyReport">Copy report</button><button id="downloadReport">Download report (.txt)</button></div>
+ <textarea id="report" rows="13" readonly style="margin-top:12px" placeholder="Your weekly report will appear here..."></textarea>
+ <span class="muted small" id="reportStatus" aria-live="polite"></span>
+</section>
+<section class="card">
+ <h2>Backup and restore</h2><p class="muted small">Your browser saves progress on this device. Export a backup regularly, especially before changing devices or clearing browser data.</p>
+ <div class="actions"><button class="primary" id="exportBackup">Export progress backup (.json)</button><label class="filelabel">Import backup<input id="importBackup" type="file" accept=".json,application/json" hidden></label><button id="reset">Reset all progress</button></div>
+ <p class="notice" style="margin-top:13px">Privacy note: this tracker stores your progress in your browser on this device. It does not send your information to a server. To use it on another device, export your backup and import it there.</p>
+</section>
+</main><footer>Australian Career Transition Tracker · Personal planning tool</footer>
+<script>
+(() => {
+const plan = [
+["Profile and technical audit",["Review ArcGIS Pro skills and identify gaps","Audit FME skills and select advanced workflows","Outline an Australian geospatial portfolio project"],["Document university innovation leadership achievements","Draft innovation/commercialisation CV content","Identify 10 relevant innovation employers"]],
+["Technical foundations",["Study advanced ArcGIS Pro workflows","Practise ArcGIS Online and web GIS basics","Review five Australian geospatial job advertisements"],["Study technology transfer and IP fundamentals","Map 10 research and commercialisation employers","Prepare three executive achievement examples"]],
+["Practical skills",["Practise Python for GIS with a small dataset","Build a sample spatial analysis workflow","Connect with three Australian geospatial professionals"],["Study startup and business model fundamentals","Prepare a technology assessment case study","Contact two innovation ecosystem professionals"]],
+["First market feedback",["Practise SQL and spatial database queries","Define portfolio project scope and data sources","Submit two tailored geospatial applications"],["Review research partnership models","Draft a university-industry collaboration case","Submit one targeted innovation application"]],
+["Build technical evidence",["Create a map and spatial analysis output","Practise data integration in FME","Contact three infrastructure or consultancy employers"],["Study research translation and commercial pathways","Develop a technology/TRL assessment framework","Identify relevant CRC and intermediary organisations"]],
+["Reporting and communication",["Build a simple Power BI report","Write a short technical project summary","Practise explaining GIS results to non-technical audiences"],["Study partnership development and negotiation","Prepare a short commercialisation presentation","Follow up on professional introductions"]],
+["Web GIS and integration",["Create a basic ArcGIS Online web map","Practise an FME data integration workflow","Submit two relevant applications"],["Study innovation programme management","Prepare a startup support programme outline","Hold one networking conversation"]],
+["Portfolio development",["Connect Python with a GIS task","Develop a portfolio dashboard or web map","Review CV against five current job advertisements"],["Draft an innovation ecosystem strategy case study","Identify measurable outcomes from past leadership","Submit one or two targeted applications"]],
+["Certification readiness",["Review Esri certification syllabus and identify gaps","Complete a timed ArcGIS Pro practice exercise","Polish the geospatial portfolio"],["Study IP and commercialisation case examples","Prepare five STAR leadership interview examples","Contact three relevant organisations"]],
+["Interview preparation",["Assess readiness for an Esri certification exam","Practise a GIS technical interview","Prepare a five-minute portfolio presentation"],["Prepare an executive innovation presentation","Practise commercialisation interview questions","Assess whether PL-300 is relevant to target roles"]],
+["Finalise evidence",["Complete a concise GIS case study report","Polish technical CV and LinkedIn profile","Arrange two professional conversations"],["Complete an innovation/commercialisation case study","Polish innovation CV and executive profile","Follow up with target employers"]],
+["Relocation and active search",["Review PR travel facility and return arrangements","Create a 30-employer geospatial target list","Submit tailored applications and follow up"],["Create a 30-employer innovation target list","Prepare interview stories for leadership roles","Review 12-week results and next-quarter priorities"]]
+];
+const $=id=>document.getElementById(id);
+const STORE="auCareerTracker_v1";
+let state={done:{},activities:{},reviews:{}};
+try{const saved=localStorage.getItem(STORE);if(saved){const parsed=JSON.parse(saved);if(parsed&&parsed.done&&parsed.activities&&parsed.reviews)state=parsed}}catch(e){}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){$('activityStatus').textContent="Browser storage unavailable; please export a backup."}}
+function taskKey(w,p,i){return `${w}-${p}-${i}`}
+function countDone(){let g=0,i=0;for(let w=1;w<=12;w++)for(let n=0;n<3;n++){if(state.done[taskKey(w,"geo",n)])g++;if(state.done[taskKey(w,"inn",n)])i++}return {g,i,total:g+i}}
+function updateProgress(){const c=countDone(),gp=Math.round(c.g/36*100),ip=Math.round(c.i/36*100),all=Math.round(c.total/72*100);$('overall').textContent=all+"%";$('overallBar').style.width=all+"%";$('doneCount').textContent=`${c.total} / 72`;$('geoPct').textContent=gp+"%";$('geoBar').style.width=gp+"%";$('innPct').textContent=ip+"%";$('innBar').style.width=ip+"%";const w=+$('weekSelect').value||1;let n=0;for(let j=0;j<3;j++){if(state.done[taskKey(w,"geo",j)])n++;if(state.done[taskKey(w,"inn",j)])n++}$('weekCount').textContent=`${n} / 6 completed`}
+function renderTasks(target,tasks,w,path){const box=$(target);box.replaceChildren();tasks.forEach((text,i)=>{const label=document.createElement("label");label.className="task"+(state.done[taskKey(w,path,i)]?" done":"");const cb=document.createElement("input");cb.type="checkbox";cb.checked=!!state.done[taskKey(w,path,i)];cb.addEventListener("change",()=>{state.done[taskKey(w,path,i)]=cb.checked;label.classList.toggle("done",cb.checked);persist();updateProgress()});const span=document.createElement("span");span.textContent=text;label.append(cb,span);box.append(label)})}
+function renderWeek(){const w=+$('weekSelect').value||1,p=plan[w-1];$('weekHeading').textContent=`Week ${w}`;$('weekTheme').textContent=p[0];$('monthLabel').textContent=`Month ${Math.ceil(w/4)}`;renderTasks("geoTasks",p[1],w,"geo");renderTasks("innTasks",p[2],w,"inn");const a=state.activities[w]||{};[['applications','applications'],['connections','connections'],['meetings','meetings'],['hours','hours']].forEach(([id,k])=>$(id).value=a[k]||0);const v=state.reviews[w]||{};$('achievements').value=v.achievements||"";$('challenges').value=v.challenges||"";$('priorities').value=v.priorities||"";updateProgress()}
+function selectedWeek(){return +$('weekSelect').value||1}
+for(let w=1;w<=12;w++){const o=document.createElement("option");o.value=w;o.textContent=`Week ${w}`;$('weekSelect').append(o)}
+$('weekSelect').addEventListener("change",renderWeek);
+$('saveActivity').addEventListener("click",()=>{const w=selectedWeek(),a={};["applications","connections","meetings","hours"].forEach(k=>a[k]=Math.max(0,Math.min(999,Number($(k).value)||0)));state.activities[w]=a;persist();$('activityStatus').textContent=`Saved for Week ${w}.`});
+$('saveReview').addEventListener("click",()=>{const w=selectedWeek();state.reviews[w]={achievements:$('achievements').value,challenges:$('challenges').value,priorities:$('priorities').value};persist();$('reviewStatus').textContent=`Saved for Week ${w}.`});
+function makeReport(){const w=selectedWeek(),p=plan[w-1],a=state.activities[w]||{},v=state.reviews[w]||{},c=countDone();let lines=[`AUSTRALIAN CAREER TRANSITION — WEEK ${w}`,`Focus: ${p[0]}`,"","GEOSPATIAL ACTIONS",...p[1].map((x,j)=>(state.done[taskKey(w,"geo",j)]?"[DONE] ":"[OPEN] ")+x),"","INNOVATION ACTIONS",...p[2].map((x,j)=>(state.done[taskKey(w,"inn",j)]?"[DONE] ":"[OPEN] ")+x),"","WEEKLY ACTIVITY",`Applications: ${a.applications||0}`,`New connections: ${a.connections||0}`,`Networking conversations: ${a.meetings||0}`,`Learning hours: ${a.hours||0}`,"","ACHIEVEMENTS",v.achievements||"Not recorded","","CHALLENGES",v.challenges||"Not recorded","","NEXT WEEK",v.priorities||"Not recorded","","PROGRAMME PROGRESS",`Overall: ${Math.round(c.total/72*100)}%`,`Geospatial: ${Math.round(c.g/36*100)}%`,`Innovation: ${Math.round(c.i/36*100)}%`];$('report').value=lines.join("\n");return $('report').value}
+$('generateReport').addEventListener("click",makeReport);
+$('copyReport').addEventListener("click",async()=>{if(!$('report').value)makeReport();try{await navigator.clipboard.writeText($('report').value);$('reportStatus').textContent="Report copied."}catch(e){$('report').select();$('reportStatus').textContent="Select the report and copy it manually."}});
+function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();URL.revokeObjectURL(url)}
+$('downloadReport').addEventListener("click",()=>download(`career-week-${selectedWeek()}-report.txt`,$('report').value||makeReport(),"text/plain"));
+$('exportBackup').addEventListener("click",()=>download("australian-career-progress-backup.json",JSON.stringify(state,null,2),"application/json"));
+$('importBackup').addEventListener("change",async e=>{const f=e.target.files[0];if(!f)return;try{const x=JSON.parse(await f.text());if(!x||!x.done||!x.activities||!x.reviews)throw Error();state=x;persist();renderWeek();$('reviewStatus').textContent="Backup imported successfully."}catch(err){$('reviewStatus').textContent="Could not read that backup file."}e.target.value=""});
+$('reset').addEventListener("click",()=>{if(confirm("Reset all tasks, activities and reflections? Export a backup first if you want to keep them.")){state={done:{},activities:{},reviews:{}};persist();$('report').value="";renderWeek()}});
+renderWeek();
+})();
+</script>
+</body></html>
